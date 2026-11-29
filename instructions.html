@@ -582,6 +582,15 @@ ${device.name === "Samsung Galaxy" ? `
         Иллюстрация интерфейса. QR-код демонстрационный.
     </p>
 ` : ""}
+${device.name === "Google Pixel" ? `
+    <img src="images/pixel/qr-guide.png"
+         alt="Инструкция по установке eSIM на Google Pixel"
+         loading="lazy"
+         style="width:100%; border-radius:16px; margin:0 0 16px;">
+    <p style="font-size:12px; color:#94a3b8; margin-bottom:16px;">
+        Иллюстрация интерфейса. QR-код демонстрационный.
+    </p>
+` : ""}
 ${createSteps(device.qr)}
 
             <h3>Ручная установка</h3>
