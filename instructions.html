@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080f1c">
+<title>Установка eSIM — eSIMur</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #080f1c;
+    color: #f8fafc;
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+header {
+    background: #080f1cf2;
+    border-bottom: 1px solid #ffffff12;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+}
+
+.nav {
+    max-width: 1000px;
+    margin: auto;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: 850;
+    letter-spacing: -1.5px;
+}
+
+.logo span {
+    color: #38bdf8;
+}
+
+.back {
+    color: #38bdf8;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 32px 20px;
+}
+
+.hero {
+    padding: 25px 0 35px;
+    animation: appear .5s ease;
+}
+
+.badge {
+    display: inline-block;
+    color: #38bdf8;
+    background: #38bdf815;
+    border: 1px solid #38bdf830;
+    border-radius: 30px;
+    padding: 7px 15px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+h1 {
+    font-size: clamp(32px, 6vw, 48px);
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    margin-top: 12px;
+}
+
+.devices {
+    display: grid;
+    gap: 14px;
+}
+
+.device {
+    background: linear-gradient(135deg, #15243b, #101b2d);
+    border: 1px solid #ffffff0d;
+    border-radius: 22px;
+    overflow: hidden;
+    transition: border-color .2s;
+}
+
+.device:hover,
+.device[open] {
+    border-color: #38bdf850;
+}
+
+.device summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+}
+
+.device summary::-webkit-details-marker {
+    display: none;
+}
+
+.device-image {
+    width: 76px;
+    height: 100px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.device-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.device-info h2 {
+    font-size: 19px;
+    margin-bottom: 4px;
+}
+
+.device-info p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.arrow {
+    color: #38bdf8;
+    font-size: 27px;
+    transition: transform .2s;
+}
+
+.device[open] .arrow {
+    transform: rotate(90deg);
+}
+
+.content {
+    padding: 0 20px 24px;
+    border-top: 1px solid #ffffff0d;
+}
+
+.content h3 {
+    font-size: 17px;
+    margin: 22px 0 15px;
+    color: #38bdf8;
+}
+
+.step {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 14px;
+    background: #080f1c80;
+    border-radius: 14px;
+    margin-bottom: 10px;
+}
+
+.number {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    background: #38bdf81c;
+    color: #38bdf8;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.step p {
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+.step strong {
+    color: #f8fafc;
+}
+
+.notice {
+    padding: 16px;
+    background: #38bdf80d;
+    border: 1px solid #38bdf830;
+    border-radius: 15px;
+    color: #bae6fd;
+    font-size: 14px;
+    margin: 18px 0;
+}
+
+.warning {
+    padding: 16px;
+    background: #f59e0b0d;
+    border: 1px solid #f59e0b30;
+    border-radius: 15px;
+    color: #fcd34d;
+    font-size: 14px;
+    margin: 18px 0;
+}
+
+.small-icon {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #38bdf815;
+    border-radius: 18px;
+    font-size: 30px;
+}
+
+.section-title {
+    font-size: 23px;
+    margin: 35px 0 16px;
+}
+
+footer {
+    border-top: 1px solid #ffffff10;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    padding: 28px;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .device summary {
+        padding: 14px;
+        gap: 13px;
+    }
+
+    .device-image {
+        width: 60px;
+        height: 85px;
+    }
+
+    .device-info h2 {
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="nav">
+        <a class="logo" href="./index.html">
+            eSIM<span>ur</span>
+        </a>
+        <a class="back" href="./index.html">
+            ← На главную
+        </a>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="hero">
+        <div class="badge">eSIMur Help Center</div>
+        <h1>Установка eSIM</h1>
+        <p class="subtitle">
+            Выберите ваше устройство и следуйте инструкции.
+        </p>
+    </div>
+
+    <div class="notice">
+        Перед установкой убедитесь, что смартфон поддерживает
+        eSIM, не заблокирован оператором и подключён к Wi-Fi.
+        Проверьте условия начала действия вашего тарифа.
+    </div>
+
+    <div class="devices" id="devices"></div>
+
+    <h2 class="section-title">Дополнительная помощь</h2>
+
+    <div class="devices">
+
+        <details class="device">
+            <summary>
+                <div class="small-icon">📱</div>
+                <div class="device-info">
+                    <h2>Проверка совместимости</h2>
+                    <p>Поддерживает ли смартфон eSIM?</p>
+                </div>
+                <span class="arrow">›</span>
+            </summary>
+
+            <div class="content">
+                <h3>Как проверить устройство</h3>
+
+                <div class="step">
+                    <span class="number">1</span>
+                    <p>Откройте настройки смартфона.</p>
+                </div>
+
+                <div class="step">
+                    <span class="number">2</span>
+                    <p>Найдите раздел SIM-карт или мобильной связи.</p>
+                </div>
+
+                <div class="step">
+                    <span class="number">3</span>
+                    <p>Проверьте наличие пункта «Добавить eSIM».</p>
+                </div>
+
+                <div class="step">
+                    <span class="number">4</span>
+                    <p>Наберите <strong>*#06#</strong> и проверьте наличие EID.</p>
+                </div>
+
+                <div class="notice">
+                    Наличие EID является признаком поддержки eSIM.
+                    Дополнительно проверьте точную модель,
+                    регион выпуска и ограничения оператора.
+                </div>
+            </div>
+        </details>
+
+        <details class="device">
+            <summary>
+                <div class="small-icon">🛠️</div>
+                <div class="device-info">
+                    <h2>Решение проблем</h2>
+                    <p>Если eSIM или интернет не работают</p>
+                </div>
+                <span class="arrow">›</span>
+            </summary>
+
+            <div class="content">
+
+                <h3>Не удаётся установить eSIM</h3>
+
+                <div class="step">
+                    <span class="number">1</span>
+                    <p>Проверьте подключение к Wi-Fi.</p>
+                </div>
+
+                <div class="step">
+                    <span class="number">2</span>
+                    <p>Убедитесь, что устройство поддерживает eSIM.</p>
+                </div>
+
+                <div class="step">
+                    <span class="number">3</span>
+                    <p>Проверьте правильность QR-кода или данных установки.</p>
+                </div>
+
+                <h3>eSIM установлена, но интернета нет</h3>
+
+                <div class="step">
+                    <span class="number">1</span>
+                    <p>Проверьте, включена ли линия eSIM.</p>
+                </div>
+
+                <div class="step">
+                    <span class="number">2</span>
+                    <p>Выберите eSIM для мобильных данных.</p>
+                </div>
+
+                <div class="step">
+                    <span class="number">3</span>
+                    <p>Проверьте роуминг данных и APN согласно условиям тарифа.</p>
+                </div>
+
+                <div class="step">
+                    <span class="number">4</span>
+                    <p>Перезагрузите смартфон и проверьте наличие покрытия.</p>
+                </div>
+
+                <div class="warning">
+                    Не удаляйте установленную eSIM без консультации
+                    с поддержкой. Повторная установка может быть недоступна.
+                </div>
+            </div>
+        </details>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 eSIMur · Help Center 1.0
+</footer>
+
+<script>
+const devices = [
+    {
+        name: "Apple iPhone",
+        description: "Инструкция для iOS",
+        image: "images/iphone.png",
+        qr: [
+            "Откройте «Настройки».",
+            "Перейдите в раздел «Сотовая связь».",
+            "Нажмите «Добавить eSIM».",
+            "Выберите «Использовать QR-код».",
+            "Отсканируйте полученный QR-код.",
+            "Следуйте указаниям на экране."
+        ],
+        manual: [
+            "Откройте «Добавить eSIM».",
+            "Выберите установку через QR-код.",
+            "Нажмите «Ввести данные вручную».",
+            "Введите предоставленный адрес SM-DP+ и код активации.",
+            "Подтвердите установку."
+        ],
+        internet: [
+            "Откройте «Настройки» → «Сотовая связь».",
+            "Включите установленную eSIM в соответствии с условиями тарифа.",
+            "Выберите eSIM для сотовых данных.",
+            "Отключите переключение сотовых данных, если оно не требуется.",
+            "Включите роуминг данных на туристической eSIM, если этого требует тариф."
+        ]
+    },
+    {
+        name: "Samsung Galaxy",
+        description: "Инструкция для One UI",
+        image: "images/samsung.png",
+        qr: [
+            "Откройте «Настройки».",
+            "Перейдите в раздел «Подключения».",
+            "Откройте «Диспетчер SIM-карт».",
+            "Нажмите «Добавление eSIM».",
+            "Выберите сканирование QR-кода.",
+            "Отсканируйте QR-код и подтвердите установку."
+        ],
+        manual: [
+            "Откройте «Диспетчер SIM-карт».",
+            "Нажмите «Добавление eSIM».",
+            "Выберите ручной ввод кода активации, если он доступен.",
+            "Введите данные, предоставленные поставщиком.",
+            "Подтвердите установку."
+        ],
+        internet: [
+            "Откройте «Диспетчер SIM-карт».",
+            "Включите туристическую eSIM согласно условиям тарифа.",
+            "Выберите её для мобильных данных.",
+            "Проверьте настройки роуминга данных.",
+            "При необходимости настройте APN по инструкции поставщика."
+        ]
+    },
+    {
+        name: "Google Pixel",
+        description: "Инструкция для Android",
+        image: "images/pixel.png",
+        qr: [
+            "Откройте «Настройки».",
+            "Перейдите в раздел «Сеть и интернет».",
+            "Откройте раздел SIM-карт.",
+            "Нажмите «Добавить SIM» или «Добавить eSIM».",
+            "Выберите настройку eSIM.",
+            "Отсканируйте QR-код и подтвердите установку."
+        ],
+        manual: [
+            "Откройте раздел добавления eSIM.",
+            "Перейдите к экрану сканирования QR-кода.",
+            "Выберите ручной ввод кода, если он доступен.",
+            "Введите данные активации поставщика.",
+            "Следуйте указаниям на экране."
+        ],
+        internet: [
+            "Откройте «Сеть и интернет» → SIM-карты.",
+            "Выберите установленную eSIM.",
+            "Включите её согласно условиям тарифа.",
+            "Назначьте eSIM для мобильных данных.",
+            "Проверьте роуминг и APN по инструкции поставщика."
+        ]
+    },
+    {
+        name: "Другие Android",
+        description: "Xiaomi, Honor, Motorola и другие",
+        image: "images/android.png",
+        qr: [
+            "Откройте настройки смартфона.",
+            "Найдите раздел мобильной сети или SIM-карт.",
+            "Выберите управление eSIM.",
+            "Нажмите «Добавить eSIM».",
+            "Отсканируйте QR-код.",
+            "Подтвердите установку."
+        ],
+        manual: [
+            "Откройте меню добавления eSIM.",
+            "Найдите возможность ручного ввода данных.",
+            "Введите данные активации поставщика.",
+            "Подтвердите установку."
+        ],
+        internet: [
+            "Откройте настройки мобильной сети.",
+            "Выберите установленную eSIM.",
+            "Назначьте её для мобильного интернета.",
+            "Настройте роуминг согласно условиям тарифа.",
+            "При необходимости укажите APN поставщика."
+        ]
+    }
+];
+
+function createSteps(items) {
+    return items.map((text, index) => `
+        <div class="step">
+            <span class="number">${index + 1}</span>
+            <p>${text}</p>
+        </div>
+    `).join("");
+}
+
+const container = document.getElementById("devices");
+
+devices.forEach(device => {
+    const card = document.createElement("details");
+
+    card.className = "device";
+
+    card.innerHTML = `
+        <summary>
+            <img class="device-image"
+                 src="${device.image}"
+                 alt="${device.name}">
+
+            <div class="device-info">
+                <h2>${device.name}</h2>
+                <p>${device.description}</p>
+            </div>
+
+            <span class="arrow">›</span>
+        </summary>
+
+        <div class="content">
+            <h3>Установка через QR-код</h3>
+            ${createSteps(device.qr)}
+
+            <h3>Ручная установка</h3>
+            ${createSteps(device.manual)}
+
+            <h3>Настройка интернета</h3>
+            ${createSteps(device.internet)}
+
+            <div class="notice">
+                Названия пунктов меню могут отличаться
+                в зависимости от модели и версии системы.
+                Условия активации определяются вашим тарифом.
+            </div>
+
+            <div class="warning">
+                Не удаляйте eSIM после установки.
+                Для предотвращения расходов на роуминг
+                проверьте настройки основной SIM-карты.
+            </div>
+        </div>
+    `;
+
+    const img = card.querySelector("img");
+
+    img.addEventListener("error", () => {
+        const fallback = document.createElement("div");
+        fallback.className = "small-icon";
+        fallback.textContent = "📱";
+        img.replaceWith(fallback);
+    });
+
+    container.appendChild(card);
+});
+
+document.querySelectorAll(".device").forEach(card => {
+    card.addEventListener("toggle", () => {
+        if (card.open) {
+            document.querySelectorAll(".device").forEach(other => {
+                if (other !== card) {
+                    other.open = false;
+                }
+            });
+        }
+    });
+});
+</script>
+
+</body>
+</html>
