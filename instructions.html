@@ -645,6 +645,36 @@ document.querySelectorAll(".device").forEach(card => {
         }
     });
 });
+
+const selectedDevice = new URLSearchParams(
+    window.location.search
+).get("device");
+
+const deviceKeys = [
+    "iphone",
+    "samsung",
+    "pixel",
+    "android"
+];
+
+const deviceIndex = deviceKeys.indexOf(selectedDevice);
+
+if (deviceIndex !== -1) {
+    const card = container.children[deviceIndex];
+
+    if (card) {
+        card.open = true;
+        card.style.scrollMarginTop = "100px";
+
+        window.addEventListener("load", () => {
+            card.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    }
+}
+
 </script>
 
 </body>
