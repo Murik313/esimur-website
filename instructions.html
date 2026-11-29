@@ -561,8 +561,19 @@ devices.forEach(device => {
         </summary>
 
         <div class="content">
-            <h3>Установка через QR-код</h3>
-            ${createSteps(device.qr)}
+           <h3>Установка через QR-код</h3>
+
+${device.name === "Apple iPhone" ? `
+    <img src="images/ios/qr-guide.png"
+         alt="Инструкция по установке eSIM на iPhone"
+         loading="lazy"
+         style="width:100%; border-radius:16px; margin:0 0 16px;">
+    <p style="font-size:12px; color:#94a3b8; margin-bottom:16px;">
+        Иллюстрация интерфейса. QR-код демонстрационный.
+    </p>
+` : ""}
+
+${createSteps(device.qr)}
 
             <h3>Ручная установка</h3>
             ${createSteps(device.manual)}
