@@ -72,7 +72,10 @@
             filtered.forEach(c=>{
                 const card = element('button','','catalog-card catalog-country');
                 card.append(
-                    element('h3',c.name),
+                    element('h3',
+    (/^[A-Z]{2}$/.test(c.code)
+    ? String.fromCodePoint(...[...c.code].map(x=>127397+x.charCodeAt(0)))+' '
+    : '')+c.name),
                     element('p','от '+money.format(c.price),'catalog-price')
                 );
                 card.onclick = ()=>showTariffs(c);

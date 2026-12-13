@@ -38,3 +38,23 @@
     font-size: 22px;
     font-weight: 700;
 }
+
+#web-catalog {
+    scroll-margin-top: 100px;
+}
+.catalog-country {
+    transition: border-color .2s, transform .2s;
+}
+.catalog-country:hover {
+    transform: translateY(-3px);
+}
+@media(max-width:600px) {
+    #catalog-countries, #catalog-tariffs {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px;
+    }
+    .catalog-card {
+        padding: 14px;
+        overflow-wrap: anywhere;
+    }
+}

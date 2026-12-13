@@ -305,14 +305,14 @@ footer p {
         <a href="#" class="logo">eSIM<span>ur</span></a>
 
         <div class="links">
-            <a href="#countries">Направления</a>
+            <a href="#web-catalog">Направления</a>
             <a href="#advantages">Преимущества</a>
             <a href="#how">Подключение</a>
             <a href="./instructions.html">Инструкции</a>
             <a href="#faq">FAQ</a>
         </div>
 
-        <a class="btn" href="#start">Магазин</a>
+        <a class="btn" href="#web-catalog">Магазин</a>
     </nav>
 </header>
 
@@ -333,57 +333,21 @@ footer p {
             Ваш мобильный интернет — в смартфоне.
         </p>
 
-        <a class="btn" href="#countries">
+        <a class="btn" href="#web-catalog">
             Выбрать направление →
         </a>
     </div>
 </section>
 
-<section id="countries">
-    <div class="container">
-        <h2>Популярные направления</h2>
-        <p class="subtitle">
-            Планируемые направления магазина eSIMur
-        </p>
-
-        <div class="grid">
-            <div class="card">
-                <div class="flag">🇹🇷</div>
-                <h3>Турция</h3>
-                <p>Turkey</p>
-            </div>
-
-            <div class="card">
-                <div class="flag">🇦🇪</div>
-                <h3>ОАЭ</h3>
-                <p>United Arab Emirates</p>
-            </div>
-
-            <div class="card">
-                <div class="flag">🇹🇭</div>
-                <h3>Таиланд</h3>
-                <p>Thailand</p>
-            </div>
-
-            <div class="card">
-                <div class="flag">🇪🇬</div>
-                <h3>Египет</h3>
-                <p>Egypt</p>
-            </div>
-
-            <div class="card">
-                <div class="flag">🇺🇸</div>
-                <h3>США</h3>
-                <p>United States</p>
-            </div>
-
-            <div class="card">
-                <div class="flag">🇪🇺</div>
-                <h3>Европа</h3>
-                <p>Europe</p>
-            </div>
-        </div>
-    </div>
+<section id="web-catalog">
+<div class="container">
+<h2>Все направления и тарифы</h2>
+<p>Выберите страну и подходящий пакет интернета.</p>
+<input id="catalog-search" placeholder="Поиск страны">
+<p id="catalog-status">Загрузка тарифов...</p>
+<div id="catalog-countries"></div>
+<div id="catalog-tariffs"></div>
+</div>
 </section>
 
 <section id="advantages">
@@ -522,16 +486,7 @@ footer p {
 </section>
 
 
-<section id="web-catalog">
-<div class="container">
-<h2>Все направления и тарифы</h2>
-<p>Выберите страну и подходящий пакет интернета.</p>
-<input id="catalog-search" placeholder="Поиск страны">
-<p id="catalog-status">Загрузка тарифов...</p>
-<div id="catalog-countries"></div>
-<div id="catalog-tariffs"></div>
-</div>
-</section>
+
 <link rel="stylesheet" href="catalog.css">
 <script src="catalog.js" defer></script>
 </main>
