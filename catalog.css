@@ -1,0 +1,40 @@
+#web-catalog {
+    padding: 80px 0;
+}
+#catalog-search {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid #334155;
+    background: #111d2e;
+    color: white;
+    font-size: 16px;
+    margin: 20px 0;
+    box-sizing: border-box;
+}
+#catalog-countries, #catalog-tariffs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+.catalog-card {
+    padding: 22px;
+    background: #111d2e;
+    border: 1px solid #243449;
+    border-radius: 18px;
+    color: #fff;
+    text-align: left;
+}
+.catalog-country {
+    cursor: pointer;
+    font: inherit;
+}
+.catalog-country:hover {
+    border-color: #38bdf8;
+}
+.catalog-price {
+    color: #38bdf8;
+    font-size: 22px;
+    font-weight: 700;
+}
