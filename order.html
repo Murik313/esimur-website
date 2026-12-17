@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080f1c">
+<meta name="robots" content="noindex">
+<title>Ваш заказ eSIM — eSIMur</title>
+<link rel="stylesheet" href="order.css">
+</head>
+<body>
+<header>
+    <div class="container nav">
+        <a class="logo" href="./index.html">eSIM<span>ur</span></a>
+        <a class="back" href="./index.html">← На главную</a>
+    </div>
+</header>
+
+<main class="container">
+    <section class="card" id="order" aria-live="polite">
+        <div class="state"><div class="spinner"></div><h1>Загружаем заказ...</h1></div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <p>Вопросы по заказу: ответьте на письмо eSIMur или напишите в поддержку в <a href="https://t.me/eSIMurbot" target="_blank" rel="noopener">Telegram-боте</a>.</p>
+        <p>© 2026 eSIMur.</p>
+    </div>
+</footer>
+
+<script src="esimur-api.js"></script>
+<script src="order.js"></script>
+</body>
+</html>
