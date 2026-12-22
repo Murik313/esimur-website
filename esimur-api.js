@@ -3,9 +3,8 @@
     // ВСЕ адреса бэкенда и юридических страниц задаются только здесь.
     const API_BASE = 'https://api.esimur.com';
     const LEGAL = {
-        // Заглушка: страниц оферты/политики в репозитории сайта нет, берём страницы Mini App.
-        offer:   'https://app.esimur.com/legal/offer.html',
-        privacy: 'https://app.esimur.com/legal/privacy.html'
+            offer:   '/legal/offer.html',
+        privacy: '/legal/privacy.html'
     };
 
     const params = new URLSearchParams(location.search);
