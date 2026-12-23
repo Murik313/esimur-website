@@ -313,7 +313,7 @@ footer p {
             <a href="#faq">FAQ</a>
         </div>
 
-        <a class="btn" href="#web-catalog">Магазин</a>
+        <a class="btn" href="https://t.me/eSIMurbot?startapp" target="_blank" rel="noopener noreferrer">Открыть в Telegram</a>
     </nav>
 </header>
 
@@ -334,9 +334,7 @@ footer p {
             Ваш мобильный интернет — в смартфоне.
         </p>
 
-        <a class="btn" href="#web-catalog">
-            Выбрать направление →
-        </a>
+        <div class="shop-actions"><a class="btn" href="#web-catalog">Выбрать направление →</a><a class="btn telegram-link" href="https://t.me/eSIMurbot?startapp" target="_blank" rel="noopener noreferrer">Открыть в Telegram</a></div>
     </div>
 </section>
 
@@ -344,8 +342,8 @@ footer p {
 <div class="container">
 <h2>Все направления и тарифы</h2>
 <p>Выберите страну и подходящий пакет интернета.</p>
-<input id="catalog-search" placeholder="Поиск страны">
-<p id="catalog-status">Загрузка тарифов...</p>
+<input id="catalog-search" type="search" aria-label="Поиск страны" placeholder="Поиск по всем странам">
+<p id="catalog-status" role="status">Загрузка тарифов...</p>
 <div id="catalog-countries"></div>
 <div id="catalog-tariffs"></div>
 </div>
@@ -479,8 +477,8 @@ footer p {
             </p>
 
             <a class="btn"
-               href="https://t.me/eSIMurbot?startapp">
-                Перейти в магазин →
+               href="https://t.me/eSIMurbot?startapp" target="_blank" rel="noopener noreferrer">
+                Открыть магазин в Telegram →
             </a>
         </div>
     </div>
@@ -488,9 +486,9 @@ footer p {
 
 
 
-<link rel="stylesheet" href="catalog.css">
+<link rel="stylesheet" href="catalog.css?v=regions3">
 <script src="esimur-api.js?v=legal1"></script>
-<script src="catalog.js" defer></script>
+<script src="catalog.js?v=regions3" defer></script>
 </main>
 
 <footer>

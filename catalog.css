@@ -102,3 +102,28 @@ body.modal-open { overflow: hidden; }
     background: transparent; color: #94a3b8; font-size: 28px; line-height: 1; cursor: pointer;
 }
 .co-close:hover { color: #fff; }
+
+.shop-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.shop-actions .telegram-link{color:#7dd3fc;background:#0ea5e914;box-shadow:inset 0 0 0 1px #38bdf87a}
+.shop-actions .telegram-link:hover{background:#0ea5e930}
+.grid>.card{min-width:0;overflow-wrap:anywhere}
+#catalog-status{color:#94a3b8;scroll-margin-top:94px;font-size:14px}
+#catalog-countries h3{margin:24px 0 12px;font-size:21px}
+.dest-grid,.dest-regions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dest-grid .catalog-country{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;padding:13px 16px;line-height:1.45;overflow-wrap:anywhere;border-radius:14px}
+.dest-grid .flag{grid-row:span 2;font-size:26px}
+.dest-grid .catalog-price{font-size:14px;font-weight:600}
+.dest-regions details{margin:0;padding:0;background:#111d2e;border:1px solid #243449;border-radius:14px;align-self:start}
+.dest-regions summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:14px 16px;font-weight:600;list-style:none}
+.dest-regions summary::-webkit-details-marker{display:none}
+.dest-regions summary span{margin-left:auto;color:#94a3b8;font-size:14px}
+.dest-regions summary:after{content:'+';color:#38bdf8;font-size:20px}
+.dest-regions details[open]{grid-column:1/-1;border-color:#38bdf880}
+.dest-regions details[open] summary:after{content:'−'}
+.dest-regions .dest-grid{padding:0 10px 10px}
+.dest-regions .catalog-country{background:#0b1524}
+.dest-toggle{display:block;margin:18px auto;padding:12px 20px;font:inherit;font-weight:600;color:#55caff;background:transparent;border:1px solid #38bdf866;border-radius:14px;cursor:pointer}
+.dest-toggle:hover,.dest-regions summary:hover{color:white;background:#19304a;border-radius:14px}
+@media(max-width:1020px){nav .links{display:none}}
+@media(max-width:850px){.dest-regions,.dest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.dest-regions,.grid{grid-template-columns:1fr}.dest-grid .catalog-country{display:flex;flex-direction:column;align-items:start;padding:10px;font-size:14px}.dest-grid .flag{font-size:21px}.dest-grid .catalog-price{margin-top:auto;font-size:13px}.shop-actions{flex-direction:column;max-width:320px;margin:auto}header nav{gap:8px}header nav .btn{padding-inline:10px}.cta{padding:32px 16px}h2{overflow-wrap:anywhere}.hero h1{font-size:clamp(34px,10.5vw,44px)}}

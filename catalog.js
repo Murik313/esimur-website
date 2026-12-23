@@ -96,19 +96,19 @@
         document.addEventListener('keydown', onKey);
         document.body.classList.add('modal-open');
         document.body.append(modal);
-        form.email.focus();
+        form.elements.email.focus();
 
         form.addEventListener('submit', async e => {
             e.preventDefault();
             if (busy) return;
-            const email = form.email.value.trim();
-            const email2 = form.email2.value.trim();
+            const email = form.elements.email.value.trim();
+            const email2 = form.elements.email2.value.trim();
             ['email','email2','agree','global'].forEach(n=>setErr(n,''));
             let ok = true;
             const emailProblem = ESIMUR.emailError(email);
             if (emailProblem) { setErr('email', emailProblem); ok = false; }
             if (ok && email.toLowerCase() !== email2.toLowerCase()) { setErr('email2','Адреса не совпадают'); ok = false; }
-            if (!form.agree.checked) { setErr('agree','Нужно согласие с офертой и политикой'); ok = false; }
+            if (!form.elements.agree.checked) { setErr('agree','Нужно согласие с офертой и политикой'); ok = false; }
             if (!ok) return;
 
             setBusy(true);
@@ -212,7 +212,8 @@
             tariffs.replaceChildren();
 
             const back = element('button','← Все страны','btn');
-            back.onclick = render;
+            const oldStatus=status.textContent,oldFocus=document.activeElement;
+            back.onclick=()=>{currentTariffs=null;tariffs.replaceChildren();countries.hidden=false;countries.style.display='block';status.textContent=oldStatus;oldFocus?.focus();oldFocus?.scrollIntoView({block:'center'})};
             tariffs.append(back);
 
             const plans = data.tariffs
@@ -236,35 +237,51 @@
             });
         }
 
-        function render() {
-            currentTariffs = null;
-            tariffs.replaceChildren();
-            countries.hidden = false;
-            countries.style.display = 'grid';
-            countries.replaceChildren();
-
-            const q = search.value.trim().toLowerCase();
-            const filtered = list.filter(c=>
-                c.name.toLowerCase().includes(q) ||
-                c.code.toLowerCase().includes(q)
-            );
-
-            status.textContent = filtered.length + ' направлений';
-
-            filtered.forEach(c=>{
-                const card = element('button','','catalog-card catalog-country');
-                card.append(
-                    element('h3',
-    (/^[A-Z]{2}$/.test(c.code)
-    ? String.fromCodePoint(...[...c.code].map(x=>127397+x.charCodeAt(0)))+' '
-    : '')+c.name),
-                    element('p','от '+money.format(c.price),'catalog-price')
-                );
-                card.onclick = ()=>showTariffs(c);
-                countries.append(card);
-            });
+        const regions={"Европа": "AX AL AD AT BY BE BA BG HR CZ DK EE FO FI FR DE GR GG HU IS IE IM IT JE XK LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA GI", "Азия": "AF MV AM AZ BH BD BT BN KH CN CY GE HK IN ID IQ IL JP JO KZ KW KG LA MO MY MN NP OM PK PH QA SA SG KR LK TJ TH TR AE UZ VN YE", "Африка": "DZ MU SC AO BJ BW BF CM CV CF TD CI CD EG SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MA MZ NE NG CG RW SN SL ZA SS SD TZ TG TN UG ZM YT RE", "Северная Америка": "AI AG AW BS BB BZ BM CA KY CR CW DM DO SV GL GD GT HN HT JM MX MS NI PA PR BL KN LC MF VC TT TC US VG BQ GP MQ", "Южная Америка": "AR BO BR CL CO EC GY PY PE SR UY VE GF", "Океания": "AU FJ PF GU NR NC NZ PG WS TO VU"};
+        const regionOf=new Map(Object.entries(regions).flatMap(([name,codes])=>codes.split(' ').map(code=>[code,name])));
+        const en=new Intl.DisplayNames(['en'],{type:'region'});
+        const aliases={AE:'ОАЭ Эмираты Дубай',US:'США Америка',GB:'Англия',KR:'Южная Корея'};
+        const label=n=>n+' '+(n%100>=11&&n%100<=14?'направлений':n%10===1?'направление':[2,3,4].includes(n%10)?'направления':'направлений');
+        function grid(items){
+            const g=element('div','','dest-grid');
+            for(const c of items){
+                const b=element('button','','catalog-card catalog-country');
+                b.append(element('span',String.fromCodePoint(...[...c.code].map(x=>127397+x.charCodeAt(0))),'flag'),element('strong',c.name),element('span','от '+money.format(c.price),'catalog-price'));
+                b.onclick=()=>{b.focus({preventScroll:true});showTariffs(c);status.scrollIntoView({block:'start'});tariffs.querySelector('button').focus({preventScroll:true})};
+                g.append(b);
+            }
+            return g;
         }
-
+        function render(){
+            currentTariffs=null;tariffs.replaceChildren();countries.hidden=false;countries.style.display='block';countries.replaceChildren();
+            const norm=x=>x.toLowerCase().replaceAll('ё','е');
+            const q=norm(search.value.trim());
+            if(q){
+                const found=list.filter(c=>[c.name,c.code,en.of(c.code),aliases[c.code]||''].some(x=>norm(x).includes(q)));
+                status.textContent=found.length?label(found.length):'Ничего не найдено. Проверьте название страны.';
+                countries.append(grid(found));return;
+            }
+            status.textContent=label(list.length);
+            const top='TR AE EG CN TH GE AZ AM IT'.split(' ').map(code=>list.find(c=>c.code===code)).filter(Boolean);
+            const groups=element('div','','dest-regions');
+            countries.append(element('h3','Популярные направления'),grid(top),element('h3','По регионам'),groups);
+            for(const name of [...Object.keys(regions),'Другие направления']){
+                const items=list.filter(c=>(regionOf.get(c.code)||'Другие направления')===name);
+                if(!items.length)continue;
+                const panel=element('details'),head=element('summary',name);
+                head.append(element('span',String(items.length)));panel.append(head);
+                panel.ontoggle=()=>{if(panel.open&&!panel.querySelector('.dest-grid'))panel.append(grid(items))};
+                groups.append(panel);
+            }
+            const toggle=element('button','','dest-toggle'),all=element('div');
+            let expanded=false;
+            function update(){
+                toggle.textContent=expanded?'Свернуть список':'Показать все '+label(list.length);
+                toggle.setAttribute('aria-expanded',String(expanded));all.replaceChildren();
+                if(expanded)all.append(grid(list));
+            }
+            toggle.onclick=()=>{expanded=!expanded;update()};update();countries.append(toggle,all);
+        }
         search.addEventListener('input',render);
         render();
     } catch (error) {
