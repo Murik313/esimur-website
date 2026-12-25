@@ -11,45 +11,51 @@ a{color:#52c9fc;text-decoration:none}b{font-size:28px;color:white;font-style:ita
  const role='admin', msg=document.querySelector('#status'), enter=document.querySelector('#enter'), cancel=document.querySelector('#cancel');
  const call=async(path,data)=>{
  const res=await fetch('https://api.esimur.com/web/'+path,{method:path==='page'?'GET':'POST',credentials:'include',cache:'no-store',redirect:'error',headers:{'X-Web-Role':role,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
- if(!res.ok)throw res.status;
+ if(!res.ok){
+ if(path==='login' && res.status===401){
+ const error=await res.json().catch(()=>({}));
+ throw messages[error.detail]||'Сеанс входа не найден. Разрешите файлы cookie для esimur.com и повторите вход.';
+ }
+ throw res.status;
+ }
  return path==='page'?res.text():res.json()};
+ const messages={widget_format:'Telegram вернул неполные данные профиля.',widget_time:'Подтверждение устарело. Начните вход заново.',widget_session:'Запрос изменился. Оставьте одну вкладку и повторите вход.',widget_signature:'Сервер не смог проверить подпись Telegram.',widget_replay:'Это подтверждение уже использовано. Начните новый вход.'};
  function fail(status){
- msg.textContent=status===403?'Вход отклонён или нет прав доступа.':status===401?'Срок запроса истёк или Telegram не подтвердил вход.':'Не удалось войти. Проверьте соединение и повторите попытку.';
+ msg.textContent=typeof status==='string'?status:status===403?'Вход отклонён или нет прав доступа.':status===401?'Срок запроса истёк или Telegram не подтвердил вход.':'Не удалось войти. Проверьте соединение и повторите попытку.';
  cancel.hidden=true;enter.hidden=false;enter.disabled=false;enter.textContent='Попробовать снова';enter.onclick=()=>location.reload()}
  if(top!==self)return;
  try{
  let page;try{page=await call('page')}catch(e){if(e!==401)throw e}
  if(page){document.open();document.write(page);document.close();return}
- const sdk=document.createElement('script');sdk.src='https://oauth.telegram.org/js/telegram-login.js?6';
+ const sdk=document.createElement('script');sdk.src='https://telegram.org/js/telegram-widget.js?22';
  await new Promise((ok,no)=>{sdk.onload=ok;sdk.onerror=no;document.head.append(sdk)});
  const options=await call('start');
+ const expires=Date.now()+285000;
  msg.textContent=role==='admin'?'Только для администратора. После входа подтвердите запрос в боте eSIMur.':'Войдите с тем же аккаунтом Telegram, чтобы увидеть свои eSIM и заказы.';
  enter.disabled=false;
  cancel.onclick=async()=>{try{await call('logout');location.reload()}catch(e){fail(e)}};
  enter.onclick=()=>{
  enter.disabled=true;cancel.hidden=false;
- // Add the site origin only to Telegram's synchronous login popup.
- const openPopup=window.open;
+ if(Date.now()>expires)return fail('Запрос устарел. Обновите страницу для нового входа.');
+ msg.textContent='Подтвердите вход в окне Telegram. Если оно не появилось, откройте сайт в Safari или Chrome и разрешите всплывающие окна.';
+ let finished=false;
+ const timeout=setTimeout(()=>{finished=true;fail('Не получен ответ Telegram. Повторите вход в Safari или Chrome.')},expires-Date.now());
  try{
- window.open=function(url,...args){
-   const u=new URL(url,location.href);
-   if(u.origin==='https://oauth.telegram.org' && u.pathname==='/auth' &&
-      u.searchParams.get('response_type')==='post_message' && !u.searchParams.get('origin')){
-      url=u.href+'&origin='+encodeURIComponent(location.origin);
-   }
-   return openPopup.call(window,url,...args);
- };
- Telegram.Login.auth({...options,scope:['profile'],lang:'ru'},async result=>{
+ Telegram.Login.auth({bot_id:options.client_id,lang:'ru'},async result=>{
+ if(finished)return;
+ finished=true;clearTimeout(timeout);
  try{
- if(!result?.id_token)throw 401;
- let reply=await call('login',{token:result.id_token,remember:role==='account' && document.querySelector('#remember').checked});
+ if(!result)return fail('Окно Telegram закрылось без подтверждения. Повторите вход в Safari или Chrome.');
+ if(!result.hash || !result.id)return fail('Telegram не передал подписанный профиль.');
+ msg.textContent='Проверяем подтверждение Telegram…';
+ let reply=await call('login',{widget:result,nonce:options.nonce,remember:role==='account' && document.querySelector('#remember').checked});
  if(reply.pending){
  enter.hidden=true;msg.textContent='Запрос № '+reply.pending+'. Сверьте номер в боте eSIMur и нажмите «Разрешить». У вас 3 минуты.';
  while(reply.pending){await new Promise(r=>setTimeout(r,2200));reply=await call('poll')}
  }
  location.reload()
  }catch(e){fail(e)}
- })}catch(e){fail(e)}finally{window.open=openPopup}
+ })}catch(e){clearTimeout(timeout);fail(e)}
  }
  }catch(e){fail(e)}
 })();
