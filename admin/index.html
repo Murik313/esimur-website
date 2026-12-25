@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Вход · eSIMur</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin"><meta name="robots" content="noindex"><title>Вход · eSIMur</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#07101e;color:#eef6ff;font:16px/1.5 system-ui;min-height:100svh;display:grid;place-items:center;padding:18px}
 main{width:min(440px,100%);background:linear-gradient(180deg,#0d1d3140,#0d1d31 160px),url('/cabinet-static/images/home-banner.png') center top/100% auto no-repeat #0d1d31;border:1px solid #253e57;border-radius:26px;padding:32px;box-shadow:0 24px 80px #020814}
@@ -28,7 +28,18 @@ a{color:#52c9fc;text-decoration:none}b{font-size:28px;color:white;font-style:ita
  cancel.onclick=async()=>{try{await call('logout');location.reload()}catch(e){fail(e)}};
  enter.onclick=()=>{
  enter.disabled=true;cancel.hidden=false;
- try{Telegram.Login.auth({...options,scope:['profile'],lang:'ru'},async result=>{
+ // Add the site origin only to Telegram's synchronous login popup.
+ const openPopup=window.open;
+ try{
+ window.open=function(url,...args){
+   const u=new URL(url,location.href);
+   if(u.origin==='https://oauth.telegram.org' && u.pathname==='/auth' &&
+      u.searchParams.get('response_type')==='post_message' && !u.searchParams.get('origin')){
+      url=u.href+'&origin='+encodeURIComponent(location.origin);
+   }
+   return openPopup.call(window,url,...args);
+ };
+ Telegram.Login.auth({...options,scope:['profile'],lang:'ru'},async result=>{
  try{
  if(!result?.id_token)throw 401;
  let reply=await call('login',{token:result.id_token,remember:role==='account' && document.querySelector('#remember').checked});
@@ -38,7 +49,7 @@ a{color:#52c9fc;text-decoration:none}b{font-size:28px;color:white;font-style:ita
  }
  location.reload()
  }catch(e){fail(e)}
- })}catch(e){fail(e)}
+ })}catch(e){fail(e)}finally{window.open=openPopup}
  }
  }catch(e){fail(e)}
 })();
