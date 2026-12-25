@@ -1,0 +1,34 @@
+#portalBar{display:flex;align-items:center;justify-content:space-between;margin:0 auto 12px;gap:12px;font:600 14px system-ui}
+#portalBar a{color:#36bdfa;text-decoration:none}
+#portalBar button{width:auto;background:#182b41;color:#def1ff;border:1px solid #31465c;border-radius:12px;padding:9px 16px;font:inherit;cursor:pointer;margin:0}
+#portalSide{display:none}
+@media(min-width:980px){
+body main{max-width:1120px!important;width:94%!important;margin:auto!important;padding:24px 16px 70px!important;box-sizing:border-box}
+body .brand-header{margin-bottom:20px;min-height:62px}
+body #nav{position:static;display:flex;align-items:center;justify-content:flex-start;background:none;border:0;padding:0;gap:14px;width:auto;max-width:none;transform:none;margin:0 auto}
+body #nav button{display:flex;flex-direction:row;align-items:center;gap:7px;flex:none;width:auto;font-size:15px;padding:12px 10px;border-radius:14px}
+body #nav button span{font-size:14px}body #nav button svg{width:20px;height:20px}
+body #nav button.active{background:#189fe81a}
+body #portalSide{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;overflow:auto;width:230px;padding:32px 18px;background:#101d2e;border-right:1px solid #21354a;box-sizing:border-box;gap:4px}
+#portalSide strong{font:italic 800 24px system-ui;color:#44c6ff;padding:0 12px 24px}
+#portalSide button{padding:12px 14px;text-align:left;color:#c5d6e8;border:none;background:none;cursor:pointer;font:550 15px system-ui;margin:0;border-radius:10px}
+#portalSide button:hover,#portalSide button.active{background:#153952;color:#46c6ff}
+body:has(#portalSide){padding-left:230px}
+body #adminNav,body:has(#portalSide) main>.header{display:none!important}
+body #tab-overview>.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+body:has(#portalSide) .hero{padding:18px 22px}
+body:has(#portalSide) .hero small{display:none}
+}
+@media(min-width:980px){
+ #popularList.popular{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ #list:not(.catalog-grid){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+ #list.catalog-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #list .country{margin:0;min-width:0}
+ #home .hero{border-radius:24px;padding:30px}
+ #home #search{width:63%;margin-right:1%}
+ #home #region{width:35%}
+ #nav.contestOpen button{max-width:none!important;width:auto!important}
+}
+@media(min-width:980px) and (max-width:1120px){
+ body #nav{gap:4px}body #nav button{padding:10px 5px}body #nav button svg{display:none}
+}

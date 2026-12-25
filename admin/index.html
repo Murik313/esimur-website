@@ -1,0 +1,45 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Вход · eSIMur</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07101e;color:#eef6ff;font:16px/1.5 system-ui;min-height:100svh;display:grid;place-items:center;padding:18px}
+main{width:min(440px,100%);background:linear-gradient(180deg,#0d1d3140,#0d1d31 160px),url('/cabinet-static/images/home-banner.png') center top/100% auto no-repeat #0d1d31;border:1px solid #253e57;border-radius:26px;padding:32px;box-shadow:0 24px 80px #020814}
+a{color:#52c9fc;text-decoration:none}b{font-size:28px;color:white;font-style:italic;letter-spacing:-1px}i{color:#3ac5ff}h1{font-size:27px;margin:86px 0 0;letter-spacing:-.7px}p{color:#b4c9df;margin:10px 0 24px}button{background:#35bffa;border:0;border-radius:13px;width:100%;padding:15px;color:#061a2b;font:inherit;font-weight:650;cursor:pointer;margin-bottom:18px}button:disabled{opacity:.6}small{display:block;color:#9eb4cd}#cancel{background:#182f46;color:white}
+</style></head><body><main><a href="/"><b>eSIM<i>ur</i></b></a><h1>Панель управления</h1><p id="status" role="status">Проверяем вход…</p>
+
+<button id="enter" disabled>Войти через Telegram</button><button id="cancel" hidden>Отменить вход</button><small><a href="/">← На главную</a></small></main>
+<script>
+(async()=>{
+ const role='admin', msg=document.querySelector('#status'), enter=document.querySelector('#enter'), cancel=document.querySelector('#cancel');
+ const call=async(path,data)=>{
+ const res=await fetch('https://api.esimur.com/web/'+path,{method:path==='page'?'GET':'POST',credentials:'include',cache:'no-store',redirect:'error',headers:{'X-Web-Role':role,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
+ if(!res.ok)throw res.status;
+ return path==='page'?res.text():res.json()};
+ function fail(status){
+ msg.textContent=status===403?'Вход отклонён или нет прав доступа.':status===401?'Срок запроса истёк или Telegram не подтвердил вход.':'Не удалось войти. Проверьте соединение и повторите попытку.';
+ cancel.hidden=true;enter.hidden=false;enter.disabled=false;enter.textContent='Попробовать снова';enter.onclick=()=>location.reload()}
+ if(top!==self)return;
+ try{
+ let page;try{page=await call('page')}catch(e){if(e!==401)throw e}
+ if(page){document.open();document.write(page);document.close();return}
+ const sdk=document.createElement('script');sdk.src='https://oauth.telegram.org/js/telegram-login.js?6';
+ await new Promise((ok,no)=>{sdk.onload=ok;sdk.onerror=no;document.head.append(sdk)});
+ const options=await call('start');
+ msg.textContent=role==='admin'?'Только для администратора. После входа подтвердите запрос в боте eSIMur.':'Войдите с тем же аккаунтом Telegram, чтобы увидеть свои eSIM и заказы.';
+ enter.disabled=false;
+ cancel.onclick=async()=>{try{await call('logout');location.reload()}catch(e){fail(e)}};
+ enter.onclick=()=>{
+ enter.disabled=true;cancel.hidden=false;
+ try{Telegram.Login.auth({...options,scope:['profile'],lang:'ru'},async result=>{
+ try{
+ if(!result?.id_token)throw 401;
+ let reply=await call('login',{token:result.id_token,remember:role==='account' && document.querySelector('#remember').checked});
+ if(reply.pending){
+ enter.hidden=true;msg.textContent='Запрос № '+reply.pending+'. Сверьте номер в боте eSIMur и нажмите «Разрешить». У вас 3 минуты.';
+ while(reply.pending){await new Promise(r=>setTimeout(r,2200));reply=await call('poll')}
+ }
+ location.reload()
+ }catch(e){fail(e)}
+ })}catch(e){fail(e)}
+ }
+ }catch(e){fail(e)}
+})();
+</script></body></html>

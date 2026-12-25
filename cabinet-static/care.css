@@ -1,0 +1,141 @@
+.care-panel{
+    border:1px solid rgba(56,189,248,.22);
+    border-radius:20px;
+    padding:16px;
+    margin:12px 0;
+    background:rgba(56,189,248,.045);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    overflow-wrap:anywhere;
+}
+
+.care-panel[hidden]{
+    display:none;
+}
+
+.care-panel h2,
+.care-panel h3,
+.care-panel p{
+    margin:0;
+}
+
+.care-hero{
+    background:linear-gradient(120deg,#08182ce8,#07598566),
+        url('./images/help-banner.png') center/cover;
+    color:#fff;
+    padding:24px;
+}
+
+.care-hero small{
+    color:#7dd3fc;
+    letter-spacing:2px;
+}
+
+.care-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin:12px 0;
+}
+
+.care-button{
+    border:1px solid rgba(56,189,248,.35);
+    background:rgba(14,165,233,.12);
+    color:inherit;
+    padding:13px;
+    border-radius:14px;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.care-hero .care-button{
+    background:#0284c7;
+    color:#fff;
+}
+
+.care-button:disabled{
+    opacity:.5;
+    cursor:default;
+}
+
+.care-panel input,
+.care-panel select,
+.care-panel textarea{
+    box-sizing:border-box;
+    width:100%;
+    padding:12px;
+    border:1px solid rgba(56,189,248,.3);
+    border-radius:12px;
+    font:inherit;
+}
+
+.care-panel textarea{
+    min-height:100px;
+    resize:vertical;
+}
+
+.care-message{
+    padding:12px;
+    border-radius:16px;
+    background:rgba(148,163,184,.12);
+    max-width:90%;
+    align-self:flex-start;
+    white-space:pre-wrap;
+}
+
+.care-message.customer{
+    background:rgba(14,165,233,.16);
+    align-self:flex-end;
+}
+
+.care-message small{
+    font-size:11px;
+    opacity:.8;
+}
+
+.care-error{
+    color:#ef4444;
+}
+
+#careAdminRoot .care-grid .care-panel{
+    margin:0;
+}
+
+#careAdminRoot .care-message.admin{
+    align-self:flex-end;
+    background:rgba(14,165,233,.16);
+}
+
+#careAdminRoot .care-message.customer{
+    align-self:flex-start;
+    background:rgba(148,163,184,.12);
+}
+
+#tab-support{
+    overflow-wrap:anywhere;
+}
+
+.admin-nav{
+    overflow-x:auto;
+}
+
+.admin-nav button{
+    min-width:64px;
+    flex-shrink:0;
+}
+
+.care-attachment{
+    display:block;
+    width:100%;
+    max-width:320px;
+    max-height:420px;
+    object-fit:contain;
+    border-radius:12px;
+    margin-top:8px;
+}
+
+.care-panel input[type="file"]{
+    font-size:12px;
+    max-width:100%;
+}
