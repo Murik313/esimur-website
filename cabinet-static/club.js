@@ -64,12 +64,69 @@ async function account(){
  a.consent=consent.checked;b.textContent=ru('Сохранено ✓','Saved ✓');setTimeout(()=>b.textContent=ru('Сохранить','Save'),2200)
  });
 }
+// ALO activation.install_links on existing profiles, including gifts.
+// Build only the two provisioning URLs verified against the provider response.
+function quickInstall(root, profile, mini=false, guest=false) {
+    const tg = mini ? window.Telegram?.WebApp : null;
+    const platform = tg?.platform;
+    const ua = navigator.userAgent;
+    const android = /^android/.test(platform || '') || /Android/i.test(ua);
+    const ios = platform === 'ios' || /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios && !android) return;
+    const en = !guest && (typeof appLanguage !== 'undefined' ? appLanguage : document.documentElement.lang) === 'en';
+    const version = /(?:CPU (?:iPhone )?OS|iPhone OS) (\d+)[_.](\d+)/i.exec(ua);
+    const old = !android && version && (+version[1] < 17 || (+version[1] === 17 && +version[2] < 4));
+    let lpa = profile.lpa;
+    if (!lpa && profile.install_url) {
+        try {
+            const url = new URL(profile.install_url);
+            if (url.origin === 'https://esimsetup.apple.com' && url.pathname === '/esim_qrcode_provisioning')
+                lpa = url.searchParams.get('carddata');
+        } catch { return; }
+    }
+    if (typeof lpa !== 'string' || !/^LPA:1\$[^$\s]+\$[^$\s]+(?:\$[^\s]*)?$/i.test(lpa)) return;
+    const group = document.createElement('div');
+    group.style.cssText = 'display:grid;gap:10px;width:100%;margin:12px 0;text-align:center';
+    if (!old) {
+        const host = android ? 'esimsetup.android.com' : 'esimsetup.apple.com';
+        const url = 'https://' + host + '/esim_qrcode_provisioning?carddata=' + encodeURIComponent(lpa);
+        const useTelegram = typeof tg?.openLink === 'function';
+        const action = document.createElement(useTelegram ? 'button' : 'a');
+        action.textContent = en ? 'Install eSIM' : 'Установить eSIM';
+        action.className = guest ? 'btn' : 'primary';
+        action.style.cssText = 'display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;padding:15px;line-height:1.35';
+        if (useTelegram) {
+            action.type = 'button';
+            action.onclick = () => {
+                try { tg.openLink(url); }
+                catch { hint.textContent = en ? 'Use the QR code or manual setup below.' : 'Используйте QR-код или ручной ввод ниже.'; }
+            };
+        } else {
+            action.href = url;
+            action.target = '_blank';
+            action.rel = 'noopener noreferrer';
+            action.referrerPolicy = 'no-referrer';
+        }
+        group.append(action);
+    }
+    const hint = document.createElement('small');
+    hint.style.cssText = 'font-size:14px;line-height:1.45;opacity:.85';
+    hint.textContent = old
+        ? (en ? 'Quick setup requires iOS 17.4 or later. Use QR or manual setup.' : 'Для быстрой установки нужна iOS 17.4 или новее. Используйте QR-код или ручной ввод.')
+        : android
+        ? (en ? 'On supported Android phones, confirm setup. Otherwise use QR or manual setup.' : 'Подтвердите установку на Android. Если окно не открылось, используйте QR-код или ручной ввод.')
+        : (en ? 'iOS 17.4 or later. Tap Allow, then Continue.' : 'На iOS 17.4 и новее нажмите «Разрешить», затем «Продолжить».');
+    group.append(hint);
+    root.append(group);
+}
+
 async function giftProfile(root,g){
  const p=await call('gifts/'+g.gid+'/profile');
  root.replaceChildren();
+ quickInstall(root,p,false);
  const img=add(root,el('img'));img.alt='QR eSIM';img.src='data:image/png;base64,'+p.qr;
  button(root,ru('Скопировать LPA','Copy LPA'),b=>copy(b,p.lpa));
- button(root,ru('Установить на iPhone','Install on iPhone'),()=>tg.openLink('https://esimsetup.apple.com/esim_qrcode_provisioning?carddata='+encodeURIComponent(p.lpa)));
  button(root,ru('Инструкция по установке','Installation guide'),()=>document.querySelector('nav [data-tab=help]').click());
  button(root,ru('Скрыть QR','Hide QR'),()=>root.replaceChildren());
 }
@@ -190,5 +247,5 @@ function locate(root){
  if(!$('home').hidden&&confirm(ru('Открыть тарифы: ','Show plans for ')+c.name+'?'))openCountry(c)
  })
 }
-return {profile,topup,promo,compare,locate,start,gifts,giftList};
+return {quickInstall,profile,topup,promo,compare,locate,start,gifts,giftList};
 })();

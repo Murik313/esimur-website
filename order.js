@@ -7,7 +7,64 @@
     const TERMINAL = ['issued', 'canceled', 'refunded'];
     const failed = params.get('fail') === '1';   // банк вернул на FailURL
     let timer = null, started = Date.now(), failures = 0, lastKey = '', inflight = false;
-    let device = 'iphone';
+    let device = /Android/i.test(navigator.userAgent) ? 'android' : 'iphone';
+// ALO activation.install_links on existing profiles, including gifts.
+// Build only the two provisioning URLs verified against the provider response.
+function quickInstall(root, profile, mini=false, guest=false) {
+    const tg = mini ? window.Telegram?.WebApp : null;
+    const platform = tg?.platform;
+    const ua = navigator.userAgent;
+    const android = /^android/.test(platform || '') || /Android/i.test(ua);
+    const ios = platform === 'ios' || /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios && !android) return;
+    const en = !guest && (typeof appLanguage !== 'undefined' ? appLanguage : document.documentElement.lang) === 'en';
+    const version = /(?:CPU (?:iPhone )?OS|iPhone OS) (\d+)[_.](\d+)/i.exec(ua);
+    const old = !android && version && (+version[1] < 17 || (+version[1] === 17 && +version[2] < 4));
+    let lpa = profile.lpa;
+    if (!lpa && profile.install_url) {
+        try {
+            const url = new URL(profile.install_url);
+            if (url.origin === 'https://esimsetup.apple.com' && url.pathname === '/esim_qrcode_provisioning')
+                lpa = url.searchParams.get('carddata');
+        } catch { return; }
+    }
+    if (typeof lpa !== 'string' || !/^LPA:1\$[^$\s]+\$[^$\s]+(?:\$[^\s]*)?$/i.test(lpa)) return;
+    const group = document.createElement('div');
+    group.style.cssText = 'display:grid;gap:10px;width:100%;margin:12px 0;text-align:center';
+    if (!old) {
+        const host = android ? 'esimsetup.android.com' : 'esimsetup.apple.com';
+        const url = 'https://' + host + '/esim_qrcode_provisioning?carddata=' + encodeURIComponent(lpa);
+        const useTelegram = typeof tg?.openLink === 'function';
+        const action = document.createElement(useTelegram ? 'button' : 'a');
+        action.textContent = en ? 'Install eSIM' : 'Установить eSIM';
+        action.className = guest ? 'btn' : 'primary';
+        action.style.cssText = 'display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;padding:15px;line-height:1.35';
+        if (useTelegram) {
+            action.type = 'button';
+            action.onclick = () => {
+                try { tg.openLink(url); }
+                catch { hint.textContent = en ? 'Use the QR code or manual setup below.' : 'Используйте QR-код или ручной ввод ниже.'; }
+            };
+        } else {
+            action.href = url;
+            action.target = '_blank';
+            action.rel = 'noopener noreferrer';
+            action.referrerPolicy = 'no-referrer';
+        }
+        group.append(action);
+    }
+    const hint = document.createElement('small');
+    hint.style.cssText = 'font-size:14px;line-height:1.45;opacity:.85';
+    hint.textContent = old
+        ? (en ? 'Quick setup requires iOS 17.4 or later. Use QR or manual setup.' : 'Для быстрой установки нужна iOS 17.4 или новее. Используйте QR-код или ручной ввод.')
+        : android
+        ? (en ? 'On supported Android phones, confirm setup. Otherwise use QR or manual setup.' : 'Подтвердите установку на Android. Если окно не открылось, используйте QR-код или ручной ввод.')
+        : (en ? 'iOS 17.4 or later. Tap Allow, then Continue.' : 'На iOS 17.4 и новее нажмите «Разрешить», затем «Продолжить».');
+    group.append(hint);
+    root.append(group);
+}
+
 
     function h(tag, attrs, children) {
         const n = document.createElement(tag);
@@ -92,22 +149,20 @@
         const e = o.esim || {};
         const nodes = [
             h('div', {class: 'state'}, [h('div', {class: 'icon', text: '✅'}), h('h1', {text: 'Ваша eSIM готова'}),
-                h('p', {text: 'Отсканируйте QR-код на телефоне, где будете пользоваться интернетом. Копия отправлена на почту.'})]),
+                h('p', {text: 'Выберите способ установки eSIM. Копия отправлена на почту.'})]),
             metaBlock(o)
         ];
+        const quick=h("div");
+        quickInstall(quick,e,false,true);
+        if(quick.childElementCount)nodes.push(quick);
         if (e.qr_png_base64) {
             const src = /^data:/.test(e.qr_png_base64) ? e.qr_png_base64 : 'data:image/png;base64,' + e.qr_png_base64;
             nodes.push(h('div', {class: 'qr'}, [h('img', {src: src, alt: 'QR-код для установки eSIM'})]));
-            nodes.push(h('p', {class: 'muted', style: 'text-align:center', text: 'QR-код нельзя сканировать с того же экрана: откройте его на компьютере или другом устройстве, либо используйте ручной ввод или кнопку ниже.'}));
+            nodes.push(h('p', {class: 'muted', style: 'text-align:center', text: 'Для сканирования откройте QR-код на другом экране. Можно также ввести данные вручную.'}));
         }
         if (e.lpa) nodes.push(copyRow('Код активации (LPA), одной строкой', e.lpa));
         if (e.smdp_address) nodes.push(copyRow('Адрес SM-DP+', e.smdp_address));
         if (e.activation_code) nodes.push(copyRow('Код активации', e.activation_code));
-        if (typeof e.install_url === 'string' && /^https:\/\//i.test(e.install_url)) {
-            nodes.push(h('div', {class: 'actions'}, [
-                h('a', {class: 'btn', href: e.install_url, target: '_blank', rel: 'noopener', text: 'Установить eSIM на этом устройстве'})
-            ]));
-        }
         nodes.push(h('h2', {text: 'Как установить'}));
         const tabs = h('div', {class: 'tabs', role: 'tablist'});
         const list = h('ol', {class: 'steps'});

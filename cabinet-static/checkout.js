@@ -12,7 +12,7 @@ const STATUS_TEXT = {
     pending_payment: ['⏳','Ожидаем оплату','Если вы уже оплатили, это займёт несколько секунд.'],
     paid: ['✅','Оплата получена','Готовим вашу eSIM…'],
     issuing: ['⚙️','Выпускаем eSIM','Обычно до минуты. Страницу можно не закрывать.'],
-    issued: ['🎉','eSIM готова','Отсканируйте QR или введите код активации.'],
+    issued: ['🎉','eSIM готова','Выберите способ установки eSIM.'],
     issue_failed: ['⚠️','Не удалось выдать eSIM','Мы уже получили сигнал и разберёмся. Деньги не пропадут: при необходимости вернём полностью.'],
     canceled: ['✖️','Заказ отменён','Оплата не прошла или была отменена. Деньги не списаны.'],
     refunded: ['↩️','Деньги возвращены','Возврат отправлен на карту. Банк может зачислить его до нескольких дней.']
@@ -33,7 +33,7 @@ Object.assign(translations, {
  'Слишком много попыток, попробуйте через минуту':'Too many attempts. Wait a minute.',
  'Заказ №':'Order №','Статус':'Status','Ожидаем оплату':'Waiting for payment','Если вы уже оплатили, это займёт несколько секунд.':'If you have paid already, it takes a few seconds.',
  'Оплата получена':'Payment received','Готовим вашу eSIM…':'Preparing your eSIM…','Выпускаем eSIM':'Issuing eSIM','Обычно до минуты. Страницу можно не закрывать.':'Usually under a minute. You can keep this page open.',
- 'eSIM готова':'eSIM is ready','Отсканируйте QR или введите код активации.':'Scan the QR or enter the activation code.',
+ 'eSIM готова':'eSIM is ready','Выберите способ установки eSIM.':'Choose how to install your eSIM.',
  'Не удалось выдать eSIM':'eSIM issue failed','Мы уже получили сигнал и разберёмся. Деньги не пропадут: при необходимости вернём полностью.':'We have been notified and will sort it out. If needed, you will be refunded in full.',
  'Заказ отменён':'Order canceled','Оплата не прошла или была отменена. Деньги не списаны.':'Payment failed or was canceled. No money was charged.',
  'Деньги возвращены':'Money refunded','Возврат отправлен на карту. Банк может зачислить его до нескольких дней.':'The refund was sent to your card. The bank may take several days.',
@@ -226,6 +226,7 @@ function row(label,value,copy){
 }
 function renderEsimBlock(esim){
     const box=element('div',undefined,'note co-esim');
+    Club.quickInstall?.(box,esim,false);
     if(esim.qr_png_base64){
         const img=document.createElement('img');
         img.className='co-qr'; img.alt='QR eSIM';
@@ -236,9 +237,6 @@ function renderEsimBlock(esim){
     if(esim.smdp_address) box.append(row(T('Адрес SM-DP+'),esim.smdp_address));
     if(esim.activation_code) box.append(row(T('Код активации'),esim.activation_code));
     if(esim.lpa) box.append(row(T('Строка LPA'),esim.lpa));
-    if(typeof esim.install_url==='string' && /^https:\/\//i.test(esim.install_url)){
-        const b=element('button',T('Установить eSIM на iPhone'),'primary'); b.onclick=()=>openExternal(esim.install_url); box.append(b);
-    }
     const det=document.createElement('details'); det.className='co-guide'; det.open=true;
     det.append(element('summary',T('Как установить eSIM')));
     const ol=document.createElement('ol');
