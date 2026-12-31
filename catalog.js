@@ -215,6 +215,7 @@
             const oldStatus=status.textContent,oldFocus=document.activeElement;
             back.onclick=()=>{currentTariffs=null;tariffs.replaceChildren();countries.hidden=false;countries.style.display='block';status.textContent=oldStatus;oldFocus?.focus();oldFocus?.scrollIntoView({block:'center'})};
             tariffs.append(back);
+            window.Travel?.mount(tariffs,country.code);
 
             const plans = data.tariffs
                 .filter(t=>t.country_code===country.code)
