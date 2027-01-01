@@ -147,7 +147,7 @@ el(document.head,'style',`
 dialog.trip.insurance{--ink:#f2f7ff;--dim:#b3c9df;--line:#294661;--sky:#55ceff;--bg:#0b192b;box-sizing:border-box;width:min(960px,96vw);max-width:100vw;max-height:94dvh;color:var(--ink);background:var(--bg);border-color:var(--line)}
 dialog.trip.insurance.day{--ink:#102942;--dim:#48637a;--line:#cee1ef;--sky:#006c9c;--bg:#f4f9ff;color-scheme:light}
 .trip.insurance .insHead{display:flex;align-items:center;justify-content:space-between;padding:15px 22px;gap:6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
-.trip.insurance .insHead button,.trip.insurance a{background:none;color:var(--sky);border:0;margin:0;padding:0;width:auto;min-height:44px;display:flex;align-items:center}
+.trip.insurance .insHead button{background:none;color:var(--sky);border:0;margin:0;padding:0;width:auto;min-height:44px;display:flex;align-items:center}
 .trip.insurance .insHead strong{color:var(--sky);font:italic 800 21px system-ui}
 .trip.insurance .insTitle{padding:18px 22px}
 .trip.insurance h2{color:var(--ink);display:flex;gap:10px;align-items:center;margin:0 0 8px}
@@ -173,13 +173,12 @@ function openInsurance(){
  widget.referrerPolicy='no-referrer';
  widget.name=JSON.stringify({'che-custom-palette':{primary:'#0374AF',light:'#E3F5FF',search:'#0078B7',background:'#F5F9FF'}});
  widget.setAttribute('sandbox','allow-popups allow-scripts allow-same-origin allow-forms allow-downloads allow-popups-to-escape-sandbox');
- const timer=setTimeout(()=>{status.textContent='Если форма не открылась, воспользуйтесь ссылкой ниже.'},10000);
+ const timer=setTimeout(()=>{status.textContent='Если форма не загрузилась, вернитесь в «Поездки» и откройте «Страхование» ещё раз.'},10000);
  widget.onload=()=>{clearTimeout(timer);status.remove()};
  widget.src=insuranceUrl;
  d.onclose=()=>{clearTimeout(timer);d.remove()};
  d.append(widget);
  const foot=el(d,'div',null,'insFoot');
- link(foot,'Открыть в браузере',insuranceUrl);
  el(foot,'p','Оформление и оплата проходят у партнёра Cherehapa.');
  d.showModal();back.focus();hit('insurance');
 }
