@@ -167,8 +167,8 @@ function topup(root,u){
  });
 }
 function profile(root){
- button(root,'🎁 '+ru('Мои подарки','My gifts'),()=>gifts());
- button(root,ru('Покупки, бонусы и уведомления','Purchases, rewards and notifications'),account);
+ button(root,'🎁 '+ru('Мои подарки','My gifts')+' →',()=>gifts()).className='profile-link';
+ button(root,ru('Покупки, бонусы и уведомления','Purchases, rewards and notifications')+' →',account).className='profile-link';
 }
 function start(p){
  const m=/^(gift|ref)_([A-Za-z0-9_-]{8,64})$/.exec(p);
