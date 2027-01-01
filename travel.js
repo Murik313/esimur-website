@@ -111,7 +111,7 @@ dialog.trip{margin:auto;padding:0;width:min(94vw,560px);max-height:90dvh;overflo
 function request(path,data){
  return new Promise((ok,no)=>{
  const x=new XMLHttpRequest();x.open(data?'POST':'GET',api+'/travel/'+path);x.timeout=8500;x.responseType='json';
- x.onload=()=>x.status===200&&x.response?ok(x.response):no();x.onerror=x.ontimeout=no;x.send();
+ x.onload=()=>x.status===200&&x.response?ok(x.response):no();x.onerror=x.ontimeout=no;x.send(path.endsWith('/insurance')&&data?coverVisitor():null);
  });
 }
 let guide=get('guide',{countries:fallback,disabled:[]});
@@ -302,8 +302,97 @@ function phrases(p){
  })
  };s.onchange()
 }
-async function config(data){
- const r=await fetch(api+'/member/admin/travel',{method:data?'POST':'GET',headers:{'X-Telegram-Init-Data':window.Telegram?.WebApp?.initData||'','Content-Type':'application/json'},body:JSON.stringify(data)});
+let sessionKey='';
+function coverVisitor(){
+ try{
+   if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return '';
+   const month=new Date(Date.now()+10800000).toISOString().slice(0,7);
+   const v=get('coverVisitor',null);
+   if(v?.month===month&&/^[a-f0-9]{32}$/.test(v.id))return v.id;
+   if(!sessionKey)sessionKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+   put('coverVisitor',{month,id:sessionKey});
+   return sessionKey;
+ }catch{return ''}
+}
+async function insurancePanel(root){
+ const pane=el(root,'div',null,'entry');
+ const msg=el(pane,'p','Загрузка статистики…');
+ try{
+   const data=await config(undefined,'/insurance');
+   if(!pane.isConnected)return;
+   msg.remove();
+   
+   el(pane,'small','Все страны · сайт и Mini App · время по Москве');
+   const group=select(pane,'Период',[['days','По дням'],['months','По месяцам']],'days');
+   const listing=el(pane,'div');
+   const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
+   const title=d=>new Date(d+(d.length===7?'-01':'')+'T12:00:00Z').toLocaleDateString('ru-RU',{timeZone:'UTC',day:d.length===7?undefined:'numeric',month:'long',year:'numeric'});
+   const reports=new Map(data.reports.map(r=>[r.day,r]));
+   function paint(){
+     listing.replaceChildren();
+     const monthly=group.value==='months';
+     const length=monthly?7:10;
+     const rows=new Map(data[group.value].map(r=>[r.period,{...r}]));
+     for(const r of reports.values()){
+       const id=r.day.slice(0,length);
+       const line=rows.get(id)||{};
+       for(const k of ['policies','sales','commission'])line[k]=(line[k]||0)+r[k];
+       line.records=(line.records||0)+1;rows.set(id,line);
+     }
+     if(!rows.size)el(listing,'p','За этот период данных пока нет.');
+     const keys=[...rows.keys()].sort().reverse();
+     function more(){
+       for(const key of keys.splice(0,12)){
+         const r=rows.get(key),card=el(listing,'div',null,'entry');
+         el(card,'strong',title(key));
+         el(card,'p',r.views?'Открытия · '+r.views+'   /   Уникальные браузеры · '+r.visitors:'Нет данных об открытиях');
+         if(r.untracked)el(card,'small','Без идентификатора · '+r.untracked);
+         if(r.records){
+           el(card,'p','Полисов · '+r.policies+'   /   Продажи · '+rub(r.sales));
+           el(card,'strong','Комиссия · '+rub(r.commission));
+           if(monthly)el(card,'small','Дней с отчётом · '+r.records);
+         }else el(card,'small','Данные о продажах не внесены');
+       }
+       if(keys.length){const b=btn(listing,'Показать ещё',()=>{b.remove();more()})}
+     }
+     more();
+   }
+   group.onchange=paint;paint();
+   el(pane,'small','Открытия считаются с момента обновления. Один браузер учитывается один раз за период. Разные устройства могут принадлежать одному человеку.');
+   const edit=el(pane,'details');
+   el(edit,'summary','Внести отчёт Cherehapa за день');
+   el(edit,'p','Укажите итог за день по всем странам. Повторное сохранение заменит данные выбранного дня.');
+   const day=field(edit,'Дата','date');day.max=data.today;day.value=data.today;
+   const qty=field(edit,'Проданные полисы'),sales=field(edit,'Сумма продаж, ₽'),fee=field(edit,'Комиссия, ₽');
+   qty.inputMode='numeric';sales.inputMode=fee.inputMode='decimal';
+   const hint=el(edit,'p');hint.setAttribute('role','status');
+   const prefill=()=>{
+     const r=reports.get(day.value);
+     qty.value=r?r.policies:'';sales.value=r?(r.sales/100).toFixed(2):'';fee.value=r?(r.commission/100).toFixed(2):'';
+     hint.textContent=r?'Отчёт за эту дату уже внесён.':'';
+   };
+   day.onchange=prefill;prefill();
+   const submit=btn(edit,'Сохранить отчёт',async()=>{
+     const date=day.value,r=reports.get(date);
+     const cents=v=>Math.round(Number(v.trim().replace(',','.'))*100);
+     if(!date||date>data.today||!/^\d+$/.test(qty.value.trim())||!/^\d+([.,]\d{1,2})?$/.test(sales.value.trim())||! /^-?\d+([.,]\d{1,2})?$/.test(fee.value.trim())){
+       hint.textContent='Проверьте дату, количество и суммы. Допускаются две цифры после запятой.';return
+     }
+     if(r&&!confirm('Заменить отчёт за '+title(date)+'?'))return;
+     const report={day:date,policies:Number(qty.value),sales:cents(sales.value),commission:cents(fee.value),revision:r?.revision||0};
+     submit.disabled=true;
+     try{
+       await config(report,'/insurance');
+       reports.set(date,{...report,revision:report.revision+1});paint();
+       hint.textContent='Сохранено за '+title(date);
+     }catch(e){hint.textContent=e.message}
+     finally{submit.disabled=false}
+   },'bright');
+ }catch(e){pane.replaceChildren('Не удалось загрузить статистику. '+e.message)}
+}
+
+async function config(data,suffix=''){
+ const r=await fetch(api+'/member/admin/travel'+suffix,{method:data?'POST':'GET',headers:{'X-Telegram-Init-Data':window.Telegram?.WebApp?.initData||'','Content-Type':'application/json'},body:JSON.stringify(data)});
  const v=await r.json();if(!r.ok)throw Error(typeof v.detail==='string'?v.detail:'Проверьте доступ и данные');return v
 }
 async function admin(code='*',saved=false){
@@ -332,6 +421,9 @@ async function admin(code='*',saved=false){
  if(d.open&&d===dialog)admin(code,true)
  }catch(e){save.disabled=false;note.textContent='Не удалось сохранить. '+e.message}
  },'bright');
+ const box=el(body,'details',null,'entry');
+ el(box,'summary','Статистика страхования');
+ box.ontoggle=()=>{if(box.open&&box.children.length===1)insurancePanel(box)};
  el(body,'strong','Открытия и переходы');
  const counts={};for(const [id,k,n] of cfg.stats)if(code==='*'||code===id)counts[k]=(counts[k]||0)+n;
  for(const [k,v] of Object.entries(labels))el(body,'p',v+' · '+(counts[k]||0))
